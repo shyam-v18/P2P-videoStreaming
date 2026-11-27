@@ -279,7 +279,7 @@ function start() {
     process.exit(1);
   });
 
-  httpServer.listen(config.port, () => {
+  httpServer.listen(config.port, "0.0.0.0", () => {
     const line = '─'.repeat(64);
     console.log(line);
     console.log('  P2P Video Meeting — signaling server');
