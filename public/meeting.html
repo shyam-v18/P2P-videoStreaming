@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meeting — P2P Meet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/meeting.css">
+</head>
+<body data-page="meeting" data-role="">
+
+  <!-- ===================================================================== -->
+  <!--  ROOM                                                                -->
+  <!--  Always laid out. The overlay (below) covers it during loading or    -->
+  <!--  terminal states. Part 9 toggles overlay[hidden] to reveal the room. -->
+  <!-- ===================================================================== -->
+  <div id="room" class="room">
+
+    <!-- ---------------------------- Header ------------------------------ -->
+    <header class="room-header">
+      <div class="header-group">
+        <span class="header-label">Meeting</span>
+        <span class="meeting-id" id="meeting-id">—</span>
+      </div>
+
+      <div class="timer" id="timer" role="timer" aria-live="polite">
+        <span class="timer-label">Ends in</span>
+        <span class="timer-value" id="timer-value">--:--</span>
+      </div>
+    </header>
+
+    <!-- ---------------------------- Stage ------------------------------- -->
+    <section class="stage" id="stage">
+
+      <!-- Remote peer video -->
+      <video
+        id="remote-video"
+        class="remote-video"
+        autoplay
+        playsinline
+      ></video>
+
+      <!-- Shown when there is NO peer in the room yet -->
+      <div id="remote-placeholder" class="remote-placeholder">
+        <div class="placeholder-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+          </svg>
+        </div>
+        <p class="placeholder-text" id="remote-placeholder-text">
+          Waiting for the other participant to join…
+        </p>
+      </div>
+
+      <!-- Shown when the peer IS present but their camera is off -->
+      <div id="remote-avatar" class="remote-avatar" hidden>
+        <div class="avatar-circle">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8v1H4v-1z"/>
+          </svg>
+        </div>
+        <p class="placeholder-text">Camera is off</p>
+      </div>
+
+      <!-- Connection status pill (overlays the top-center of the stage) -->
+      <div
+        id="status-pill"
+        class="status-pill"
+        data-state="connecting"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+
+      <!-- Local camera preview (Picture-in-Picture style) -->
+      <div id="local-wrap" class="local-wrap">
+        <video
+          id="local-video"
+          class="local-video"
+          autoplay
+          playsinline
+          muted
+        ></video>
+
+        <div id="local-avatar" class="local-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8v1H4v-1z"/>
+          </svg>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------- Controls ----------------------------- -->
+    <footer class="controls-bar">
+      <div class="controls">
+
+        <button
+          type="button"
+          id="btn-mic"
+          class="ctrl"
+          aria-pressed="true"
+          aria-label="Mute microphone"
+          data-label-on="Mute"
+          data-label-off="Unmute"
+          data-aria-on="Mute microphone"
+          data-aria-off="Unmute microphone"
+        >
+          <svg class="ctrl-icon ctrl-icon-on" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="8"  y1="22" x2="16" y2="22"/>
+          </svg>
+          <svg class="ctrl-icon ctrl-icon-off" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <line x1="2" y1="2" x2="22" y2="22"/>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>
+            <path d="M15 9.34V5a3 3 0 0 0-5.94-.6"/>
+            <path d="M19 10v2a7 7 0 0 1-.11 1.23"/>
+            <path d="M5 10v2a7 7 0 0 0 12 5"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="8"  y1="22" x2="16" y2="22"/>
+          </svg>
+          <span class="ctrl-label">Mute</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-camera"
+          class="ctrl"
+          aria-pressed="true"
+          aria-label="Stop video"
+          data-label-on="Stop video"
+          data-label-off="Start video"
+          data-aria-on="Stop video"
+          data-aria-off="Start video"
+        >
+          <svg class="ctrl-icon ctrl-icon-on" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <polygon points="23 7 16 12 23 17 23 7"/>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+          <svg class="ctrl-icon ctrl-icon-off" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <line x1="1" y1="1" x2="23" y2="23"/>
+            <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+            <path d="M10.66 5H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/>
+          </svg>
+          <span class="ctrl-label">Stop video</span>
+        </button>
+
+        <!--
+          ONE leave button for both roles.
+          Part 9 changes its label + aria-label + click semantics based on
+          the host credential in sessionStorage:
+            guest  -> "Leave" (LEAVE_MEETING)
+            host   -> "End meeting" (END_MEETING, with confirm)
+        -->
+        <button
+          type="button"
+          id="btn-leave"
+          class="ctrl ctrl-danger"
+          aria-label="Leave meeting"
+        >
+          <svg class="ctrl-icon ctrl-icon-hangup" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <span class="ctrl-label" id="btn-leave-label">Leave</span>
+        </button>
+
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!--  OVERLAY                                                             -->
+  <!--  Covers the room. Used for: loading, permission errors,              -->
+  <!--  meeting-not-found, meeting-full, meeting-ended, meeting-expired.   -->
+  <!--  Part 9 populates icon / title / message / actions per state.       -->
+  <!-- ===================================================================== -->
+  <div
+    id="overlay"
+    class="overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="overlay-title"
+  >
+    <div class="overlay-card">
+
+      <div id="overlay-icon" class="overlay-icon">
+        <div class="spinner" aria-hidden="true"></div>
+      </div>
+
+      <h2 id="overlay-title" class="overlay-title">Joining meeting…</h2>
+
+      <p id="overlay-message" class="overlay-message"></p>
+
+      <div id="overlay-actions" class="overlay-actions"></div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!--  No-JS fallback                                                      -->
+  <!-- ===================================================================== -->
+  <noscript>
+    <div class="overlay">
+      <div class="overlay-card">
+        <div class="overlay-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               style="width:48px;height:48px">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h2 class="overlay-title">JavaScript is required</h2>
+        <p class="overlay-message">
+          P2P Meet needs JavaScript to establish the peer-to-peer connection
+          between you and the other participant.
+        </p>
+        <div class="overlay-actions">
+          <a href="/" class="btn btn-secondary">Back to Home</a>
+        </div>
+      </div>
+    </div>
+  </noscript>
+
+  <!--
+    Client logic — signalling, WebRTC, timer, UI orchestration.
+    These are built in Parts 7, 8, 9. Loading them now is intentional:
+    until those files exist, the page shows the default "Joining…" overlay.
+  -->
+  <script src="/js/signaling.js"></script>
+  <script src="/js/webrtc.js"></script>
+  <script src="/js/timer.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/meeting.js"></script>
+
+</body>
+</html>

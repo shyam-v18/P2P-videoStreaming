@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Meeting — P2P Meet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+</head>
+<body data-page="create" class="page">
+  <main class="create-container">
+    <a href="/" class="back-link">← Back to home</a>
+
+    <!-- ------------------------------------------------------------- -->
+    <!-- Step 1: Configure duration                                    -->
+    <!-- ------------------------------------------------------------- -->
+    <section id="view-form">
+      <h1 class="page-title">Create a Meeting</h1>
+      <p class="page-subtitle">
+        You'll be the host. Share the generated link with the person you
+        want to meet with. The meeting ends automatically when time runs out.
+      </p>
+
+      <div class="field">
+        <label class="field-label">Meeting duration</label>
+
+        <div class="duration-options" id="duration-options" role="radiogroup" aria-label="Meeting duration">
+          <!-- populated by home.js from /api/config -->
+        </div>
+
+        <div class="custom-duration" id="custom-duration" hidden>
+          <input
+            type="number"
+            class="input"
+            id="custom-minutes"
+            min="1"
+            max="240"
+            inputmode="numeric"
+            aria-label="Custom duration in minutes"
+          >
+          <span class="custom-unit">minutes</span>
+        </div>
+      </div>
+
+      <div class="error-text" id="error-text" role="alert" aria-live="polite"></div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-block"
+        id="btn-create"
+      >
+        Create Meeting
+      </button>
+    </section>
+
+    <!-- ------------------------------------------------------------- -->
+    <!-- Step 2: Success — share link                                  -->
+    <!-- ------------------------------------------------------------- -->
+    <section id="view-success" hidden>
+      <div class="success-badge" aria-hidden="true">✓</div>
+      <h1 class="page-title">Meeting Created</h1>
+      <p class="page-subtitle">
+        Share this link with the other participant:
+      </p>
+
+      <div class="share-box">
+        <input
+          type="text"
+          class="input input-mono"
+          id="share-url"
+          readonly
+          aria-label="Meeting link"
+        >
+        <button type="button" class="btn btn-secondary" id="btn-copy">
+          Copy
+        </button>
+      </div>
+
+      <div class="meeting-meta" id="meeting-meta" aria-live="polite"></div>
+
+      <button
+        type="button"
+        class="btn btn-primary btn-lg btn-block"
+        id="btn-enter"
+      >
+        Join Meeting
+      </button>
+    </section>
+  </main>
+
+  <script src="/js/home.js"></script>
+</body>
+</html>

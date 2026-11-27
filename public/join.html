@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join Meeting — P2P Meet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+</head>
+<body data-page="join" class="page">
+  <main class="create-container">
+    <a href="/" class="back-link">← Back to home</a>
+
+    <h1 class="page-title">Join a Meeting</h1>
+    <p class="page-subtitle">
+      Enter the meeting ID you received from the host. IDs are 10 letters
+      and numbers.
+    </p>
+
+    <div class="field">
+      <label class="field-label" for="input-meeting-id">Meeting ID</label>
+      <input
+        type="text"
+        class="input input-mono input-lg"
+        id="input-meeting-id"
+        placeholder="ABCD1234EF"
+        maxlength="10"
+        autocomplete="off"
+        spellcheck="false"
+        autocapitalize="characters"
+        autofocus
+      >
+    </div>
+
+    <div class="error-text" id="error-text" role="alert" aria-live="polite"></div>
+
+    <button
+      type="button"
+      class="btn btn-primary btn-lg btn-block"
+      id="btn-join"
+    >
+      Join Meeting
+    </button>
+  </main>
+
+  <script src="/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P2P Meet — 1-to-1 Live Video</title>
+  <meta name="description" content="Private 1-to-1 video meetings over direct WebRTC. No media server.">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
+</head>
+<body data-page="home" class="page">
+  <main class="home-hero">
+    <div class="home-logo" aria-hidden="true">
+      <span class="logo-mark">◆</span>
+    </div>
+
+    <h1 class="home-title">P2P Meet</h1>
+    <p class="home-subtitle">
+      Private 1-to-1 video meetings. Direct peer-to-peer.
+      Audio and video never touch a server.
+    </p>
+
+    <div class="home-actions">
+      <button
+        type="button"
+        class="btn btn-primary btn-lg"
+        data-action="create"
+      >
+        <span aria-hidden="true">＋</span> Create Meeting
+      </button>
+    </div>
+
+    <div class="divider" role="separator">or join an existing meeting</div>
+
+    <div class="join-row">
+      <input
+        type="text"
+        class="input input-mono"
+        id="input-meeting-id"
+        placeholder="Meeting ID"
+        maxlength="10"
+        autocomplete="off"
+        spellcheck="false"
+        autocapitalize="characters"
+        inputmode="text"
+        aria-label="Meeting ID"
+      >
+      <button type="button" class="btn btn-secondary" id="btn-join">
+        Join
+      </button>
+    </div>
+
+    <div class="error-text" id="error-text" role="alert" aria-live="polite"></div>
+
+    <footer class="home-footer">
+      WebRTC · STUN-assisted · No SFU
+    </footer>
+  </main>
+
+  <script src="/js/home.js"></script>
+</body>
+</html>

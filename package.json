@@ -1,0 +1,29 @@
+{
+  "name": "p2p-video-meeting",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1-to-1 peer-to-peer live video meeting built with WebRTC, WebSocket signaling and Node.js/Express.",
+  "main": "server/server.js",
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "uuid": "^9.0.1",
+    "ws": "^8.18.0"
+  },
+  "keywords": [
+    "webrtc",
+    "p2p",
+    "video",
+    "meeting",
+    "websocket",
+    "signaling"
+  ],
+  "license": "MIT"
+}

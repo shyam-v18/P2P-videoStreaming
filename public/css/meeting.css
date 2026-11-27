@@ -1,0 +1,544 @@
+/* ==========================================================================
+   P2P Meet — meeting room
+   Extends the design tokens from style.css. Adds only room-specific values.
+   ========================================================================== */
+
+:root {
+  /* Room-specific tokens */
+  --stage-bg:     #000;
+  --pill-bg:      rgba(18, 21, 29, 0.88);
+  --pill-border:  rgba(255, 255, 255, 0.08);
+  --pip-border:   rgba(255, 255, 255, 0.16);
+  --danger-soft:  rgba(239, 68, 68, 0.14);
+  --danger-ring:  rgba(239, 68, 68, 0.4);
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --success-soft: rgba(34, 197, 94, 0.14);
+}
+
+/* Prevent page scroll — the room is a full-screen app. */
+body[data-page="meeting"] {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Room grid                                                                  */
+/* -------------------------------------------------------------------------- */
+
+.room {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  height: 100dvh; /* dynamic viewport height — mobile browser bars */
+  background: var(--bg);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Header                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  min-height: 56px;
+}
+
+.header-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.meeting-id {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Timer ------------------------------------------------------------------ */
+
+.timer {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.timer-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.timer-value {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+.timer.timer-urgent .timer-value {
+  color: var(--warning);
+}
+.timer.timer-critical .timer-value {
+  color: var(--danger);
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Stage                                                                      */
+/* -------------------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--stage-bg);
+  isolation: isolate;
+}
+
+/* Remote video ----------------------------------------------------------- */
+
+.remote-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+
+/* Remote placeholder (no peer yet) --------------------------------------- */
+
+.remote-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(ellipse at center, #171b24 0%, #000 100%);
+  color: var(--text-muted);
+  padding: 32px;
+  text-align: center;
+  z-index: 1;
+}
+
+.remote-placeholder[hidden] {
+  display: none;
+}
+
+.placeholder-icon {
+  width: 64px;
+  height: 64px;
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+.placeholder-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.placeholder-text {
+  margin: 0;
+  font-size: 15px;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+/* Remote avatar (peer present, camera off) ------------------------------- */
+
+.remote-avatar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(ellipse at center, #171b24 0%, #000 100%);
+  color: var(--text-muted);
+  z-index: 1;
+}
+
+.remote-avatar[hidden] {
+  display: none;
+}
+
+.avatar-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-press));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.avatar-circle svg {
+  width: 60%;
+  height: 60%;
+}
+
+/* Status pill ------------------------------------------------------------ */
+
+.status-pill {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  z-index: 3;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.status-pill[data-state="connecting"]   .status-dot { background: var(--warning); animation: pulse 1s ease-in-out infinite; }
+.status-pill[data-state="waiting"]      .status-dot { background: var(--text-dim); }
+.status-pill[data-state="connected"]    .status-dot { background: var(--success); }
+.status-pill[data-state="reconnecting"] .status-dot { background: var(--warning); animation: pulse 0.7s ease-in-out infinite; }
+.status-pill[data-state="disconnected"] .status-dot { background: var(--danger); }
+
+/* Local PiP -------------------------------------------------------------- */
+
+.local-wrap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: clamp(120px, 22vw, 240px);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  border: 2px solid var(--pip-border);
+  box-shadow: var(--shadow-lg);
+  z-index: 2;
+  transition: border-color 0.2s ease;
+}
+.local-wrap:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.local-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scaleX(-1); /* mirror self-view like every video app */
+}
+
+.local-avatar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.local-avatar svg {
+  width: 50%;
+  height: 50%;
+}
+
+/* When local camera is off, hide the video and reveal the avatar. */
+.local-wrap.is-camera-off .local-video { display: none; }
+.local-wrap.is-camera-off .local-avatar { display: flex; }
+
+/* -------------------------------------------------------------------------- */
+/* Controls bar                                                               */
+/* -------------------------------------------------------------------------- */
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  min-width: 84px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease,
+              border-color 0.15s ease,
+              color 0.15s ease,
+              transform 0.05s ease;
+}
+
+.ctrl:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: #3a3f50;
+}
+.ctrl:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ctrl:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.ctrl:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Icon swap based on aria-pressed (true = feature ON) */
+.ctrl-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.ctrl[aria-pressed="true"]  .ctrl-icon-off { display: none; }
+.ctrl[aria-pressed="false"] .ctrl-icon-on  { display: none; }
+
+/* Off state (muted / camera off) */
+.ctrl[aria-pressed="false"] {
+  background: var(--danger-soft);
+  border-color: var(--danger-ring);
+  color: #fca5a5;
+}
+.ctrl[aria-pressed="false"]:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Danger button (leave / end meeting) */
+.ctrl-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.ctrl-danger:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.ctrl-danger .ctrl-icon-hangup {
+  transform: rotate(135deg);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Overlay                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(11, 13, 18, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 32px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: card-in 0.2s ease-out;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+.overlay-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  width: 48px;
+  height: 48px;
+  color: var(--text-muted);
+}
+.overlay-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Tint icon by state so error vs. info vs. success read at a glance */
+.overlay[data-tone="error"]   .overlay-icon { color: var(--danger); }
+.overlay[data-tone="warning"] .overlay-icon { color: var(--warning); }
+.overlay[data-tone="success"] .overlay-icon { color: var(--success); }
+
+.overlay-title {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.overlay-message {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.overlay-message:empty { display: none; }
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 28px;
+}
+.overlay-actions:empty { display: none; margin: 0; }
+
+/* -------------------------------------------------------------------------- */
+/* Spinner                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Keyframes                                                                  */
+/* -------------------------------------------------------------------------- */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive                                                                 */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .room-header { padding: 8px 14px; min-height: 52px; }
+  .meeting-id  { font-size: 13px; }
+  .timer-value { font-size: 16px; }
+
+  .status-pill { top: 10px; padding: 5px 11px; font-size: 12px; }
+
+  .local-wrap {
+    right: 10px;
+    bottom: 10px;
+    width: clamp(96px, 30vw, 150px);
+    border-radius: var(--radius-sm);
+  }
+
+  .controls-bar { padding: 10px 8px; }
+  .controls     { gap: 8px; }
+
+  .ctrl {
+    padding: 8px 12px;
+    min-width: 68px;
+    gap: 4px;
+  }
+  .ctrl-icon  { width: 20px; height: 20px; }
+  .ctrl-label { font-size: 10px; }
+
+  .overlay-card { padding: 32px 22px; }
+  .overlay-title { font-size: 19px; }
+  .overlay-message { font-size: 14px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  /* Landscape on phones: squeeze the header and controls */
+  .room-header   { min-height: 42px; padding: 6px 14px; }
+  .controls-bar  { padding: 6px 12px; }
+  .ctrl          { padding: 6px 12px; }
+  .ctrl-label    { display: none; } /* icons only */
+  .timer-label   { display: none; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .spinner        { animation-duration: 2s; }
+  .overlay-card   { animation: none; }
+  .status-dot     { animation: none !important; }
+  .timer-critical .timer-value { animation: none !important; }
+}
